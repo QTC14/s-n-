@@ -1,0 +1,26 @@
+{
+  "name": "Sổ Vay Nợ Cá Nhân",
+  "short_name": "Sổ Vay Nợ",
+  "description": "Sổ theo dõi cho vay và đi vay cá nhân (VND & Yên Nhật), mã hóa an toàn và mở khóa Face ID.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0d9488",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Sổ Vay Nợ Cá Nhân</title>
+  <meta name="description" content="Sổ cá nhân theo dõi cho vay và đi vay (VND & Yên Nhật), mã hóa bảo mật và mở khóa Face ID.">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sổ Vay Nợ">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- AUTH / LOCK SCREEN -->
+  <section id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./assets/icon-192.png" alt="Logo Sổ Vay Nợ" class="auth-logo">
+        <h1>Sổ Vay Nợ</h1>
+        <p id="auth-subtitle" class="muted">Dữ liệu được mã hóa riêng tư ngay trên máy của bạn</p>
+      </div>
+
+      <!-- First-time Setup Form -->
+      <form id="setup-form" class="stack hidden">
+        <div class="field">
+          <label for="setup-password">Tạo mật khẩu chính</label>
+          <div class="input-with-btn">
+            <input id="setup-password" type="password" autocomplete="new-password" placeholder="Ít nhất 4 ký tự" required minlength="4">
+            <button type="button" class="icon-inline toggle-pw" data-target="setup-password" aria-label="Hiện mật khẩu">👁️</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setup-password-confirm">Nhập lại mật khẩu</label>
+          <div class="input-with-btn">
+            <input id="setup-password-confirm" type="password" autocomplete="new-password" placeholder="Nhập lại cho khớp" required minlength="4">
+            <button type="button" class="icon-inline toggle-pw" data-target="setup-password-confirm" aria-label="Hiện mật khẩu">👁️</button>
+          </div>
+        </div>
+        <label id="setup-faceid-row" class="checkbox-row hidden">
+          <input id="setup-faceid-check" type="checkbox" checked>
+          <span>Kích hoạt mở khóa bằng Face ID / Touch ID ngay sau khi tạo</span>
+        </label>
+        <div id="setup-faceid-hint" class="info-banner hidden"></div>
+        <div id="setup-error" class="error-text hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg">Tạo sổ &amp; Nhận mã khôi phục</button>
+      </form>
+
+      <!-- Unlock Form -->
+      <div id="unlock-panel" class="stack hidden">
+        <button id="btn-faceid-unlock" type="button" class="btn btn-faceid btn-lg hidden">
+          <svg class="faceid-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+            <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+            <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+            <path d="M9 9v2"/>
+            <path d="M15 9v2"/>
+            <path d="M12 9v4h-1"/>
+            <path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/>
+          </svg>
+          <span>Mở khóa bằng Face ID</span>
+        </button>
+
+        <form id="unlock-form" class="stack">
+          <div class="field">
+            <label for="unlock-password">Mật khẩu mở sổ</label>
+            <div class="input-with-btn">
+              <input id="unlock-password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" required>
+              <button type="button" class="icon-inline toggle-pw" data-target="unlock-password" aria-label="Hiện mật khẩu">👁️</button>
+            </div>
+          </div>
+          <div id="unlock-error" class="error-text hidden"></div>
+          <button type="submit" class="btn btn-primary btn-lg">Mở khóa</button>
+        </form>
+
+        <button id="btn-show-recovery" type="button" class="btn-link">Quên mật khẩu? Dùng Mã khôi phục</button>
+      </div>
+
+      <!-- Recovery Form -->
+      <form id="recovery-form" class="stack hidden">
+        <div class="info-banner">Nhập Mã khôi phục bạn đã lưu lúc tạo sổ để đặt lại mật khẩu mới.</div>
+        <div class="field">
+          <label for="recovery-code">Mã khôi phục</label>
+          <input id="recovery-code" type="text" autocomplete="off" autocapitalize="characters" placeholder="VD: ABCD-EFGH-..." required>
+        </div>
+        <div class="field">
+          <label for="recovery-new-password">Mật khẩu mới</label>
+          <div class="input-with-btn">
+            <input id="recovery-new-password" type="password" autocomplete="new-password" placeholder="Ít nhất 4 ký tự" required minlength="4">
+            <button type="button" class="icon-inline toggle-pw" data-target="recovery-new-password" aria-label="Hiện mật khẩu">👁️</button>
+          </div>
+        </div>
+        <div id="recovery-error" class="error-text hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg">Khôi phục &amp; Đổi mật khẩu</button>
+        <button id="btn-back-unlock" type="button" class="btn-link">Quay lại đăng nhập</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-left">
+        <h2 id="header-title">Tổng quan</h2>
+      </div>
+      <div class="header-actions">
+        <button id="btn-privacy-toggle" type="button" class="icon-btn" title="Ẩn/hiện số tiền" aria-label="Ẩn hoặc hiện số tiền">👁️</button>
+        <button id="btn-quick-lock" type="button" class="icon-btn" title="Khóa sổ ngay" aria-label="Khóa sổ ngay">🔒</button>
+        <button id="btn-add-loan-top" type="button" class="btn btn-primary btn-sm">+ Thêm</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- TAB 1: OVERVIEW -->
+      <section id="view-overview" class="view-section"></section>
+      <!-- TAB 2: PEOPLE -->
+      <section id="view-people" class="view-section hidden"></section>
+      <!-- TAB 3: LOANS -->
+      <section id="view-loans" class="view-section hidden"></section>
+      <!-- TAB 4: SETTINGS -->
+      <section id="view-settings" class="view-section hidden"></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button type="button" class="nav-item active" data-tab="overview">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Tổng quan</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="people">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Sổ người</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="loans">
+        <span class="nav-icon">🧾</span>
+        <span class="nav-label">Khoản vay</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Cài đặt</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL BACKDROP -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div id="modal-sheet" class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-title">Chi tiết</h3>
+        <button id="modal-close" type="button" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <input id="import-file-input" type="file" accept=".json,application/json" class="hidden">
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

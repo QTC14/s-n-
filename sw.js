@@ -1,16 +1,16 @@
-const CACHE_NAME = 'so-vay-no-v1';
+const CACHE_NAME = 'so-vay-no-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/styles.css',
-  './js/crypto.js',
-  './js/storage.js',
-  './js/ledger.js',
-  './js/app.js',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/apple-touch-icon.png'
+  './styles.css',
+  './crypto.js',
+  './storage.js',
+  './ledger.js',
+  './app.js',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
